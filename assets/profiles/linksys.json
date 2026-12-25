@@ -1,0 +1,41 @@
+{
+  "id": "linksys_generic",
+  "brand": "Linksys",
+  "label": "Linksys router (EA / Velop)",
+  "detect": ["linksys", "velop", "ea6"],
+  "loginPaths": ["/", "/ui/1.0/login"],
+  "login": {
+    "submitPath": "/JNAP/",
+    "method": "json",
+    "userField": "username",
+    "passField": "password",
+    "passEncoding": "plain",
+    "extraFields": {"action": "checkAdminPassword"},
+    "successMarkers": ["_linksys_result\":\"ok", "result\":\"ok"],
+    "failureMarkers": ["_linksys_result\":\"Error", "unauthorized"]
+  },
+  "devices": {
+    "path": "/JNAP/",
+    "parser": "json",
+    "jsonListKey": "output.devices",
+    "jsonFields": {"name": "friendlyName", "ip": "ipAddress", "mac": "macAddress"}
+  },
+  "block": {
+    "mode": "macFilter",
+    "pagePath": "/JNAP/",
+    "submitPath": "/JNAP/",
+    "listPattern": "([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}",
+    "listField": "macList",
+    "fields": {"macList": "{{macList}}"}
+  },
+  "wifi": {
+    "getPath": "/JNAP/",
+    "setPath": "/JNAP/",
+    "getPatterns": {
+      "ssid": "\"ssid\"\\s*:\\s*\"([^\"]*)\"",
+      "password": "\"passphrase\"\\s*:\\s*\"([^\"]*)\"",
+      "hidden": "\"isHidden\"\\s*:\\s*(\\d)"
+    },
+    "setFields": {"ssid": "ssid", "password": "passphrase", "hidden": "isHidden"}
+  }
+}

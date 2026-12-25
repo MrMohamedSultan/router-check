@@ -1,0 +1,40 @@
+{
+  "id": "huawei_ont",
+  "brand": "Huawei",
+  "label": "Huawei ONT (HG8245 / HG8xxx)",
+  "detect": ["huawei", "echolife", "hg8245", "login.cgi"],
+  "loginPaths": ["/", "/asp/GetRandCount.asp"],
+  "login": {
+    "submitPath": "/login.cgi",
+    "userField": "UserName",
+    "passField": "PassWord",
+    "passEncoding": "base64",
+    "extraFields": {"Language": "english", "x": "0", "y": "0"},
+    "successMarkers": ["frame", "index.asp", "home.asp"],
+    "failureMarkers": ["login.asp", "errmsg"]
+  },
+  "devices": {
+    "path": "/html/bbsp/common/GetLanUserDevInfo.asp",
+    "parser": "htmlTable",
+    "tableIndex": 0,
+    "columns": {"name": 0, "ip": 1, "mac": 2}
+  },
+  "block": {
+    "mode": "macFilter",
+    "pagePath": "/html/bbsp/common/GetLanUserDevInfo.asp",
+    "submitPath": "/html/bbsp/common/setLanUserDevInfo.asp",
+    "listPattern": "([0-9A-Fa-f]{2}-){5}[0-9A-Fa-f]{2}",
+    "listField": "MacList",
+    "fields": {"MacList": "{{macList}}"}
+  },
+  "wifi": {
+    "getPath": "/html/bbsp/wlanbasic/wlanbasic.asp",
+    "setPath": "/html/bbsp/wlanbasic/wlanbasic.asp",
+    "getPatterns": {
+      "ssid": "name=\"ssid\"[^>]*value=\"([^\"]*)\"",
+      "password": "name=\"wpapsk\"[^>]*value=\"([^\"]*)\"",
+      "hidden": "name=\"hide\"[^>]*value=\"([^\"]*)\""
+    },
+    "setFields": {"ssid": "ssid", "password": "wpapsk", "hidden": "hide"}
+  }
+}

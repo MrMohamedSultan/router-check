@@ -1,0 +1,41 @@
+{
+  "id": "xiaomi_miwifi",
+  "brand": "Xiaomi",
+  "label": "Xiaomi Mi Router (MiWiFi)",
+  "detect": ["miwifi", "xiaomi", "mi router"],
+  "loginPaths": ["/cgi-bin/luci/web", "/"],
+  "login": {
+    "submitPath": "/cgi-bin/luci/api/xqsystem/login",
+    "method": "json",
+    "userField": "username",
+    "passField": "password",
+    "passEncoding": "sha256",
+    "extraFields": {"logtype": "2", "nonce": "0"},
+    "successMarkers": ["token", "code\":0"],
+    "failureMarkers": ["code\":1", "error"]
+  },
+  "devices": {
+    "path": "/cgi-bin/luci/;stok=/api/misystem/devicelist",
+    "parser": "json",
+    "jsonListKey": "list",
+    "jsonFields": {"name": "name", "ip": "ip", "mac": "mac"}
+  },
+  "block": {
+    "mode": "macFilter",
+    "pagePath": "/cgi-bin/luci/;stok=/api/xqnetwork/wifi_macfilter_info",
+    "submitPath": "/cgi-bin/luci/;stok=/api/xqnetwork/set_wifi_macfilter",
+    "listPattern": "([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}",
+    "listField": "mac_list",
+    "fields": {"mac_list": "{{macList}}"}
+  },
+  "wifi": {
+    "getPath": "/cgi-bin/luci/;stok=/api/xqnetwork/wifi_detail_all",
+    "setPath": "/cgi-bin/luci/;stok=/api/xqnetwork/set_wifi",
+    "getPatterns": {
+      "ssid": "\"ssid\"\\s*:\\s*\"([^\"]*)\"",
+      "password": "\"password\"\\s*:\\s*\"([^\"]*)\"",
+      "hidden": "\"hidden\"\\s*:\\s*\"?(\\d)"
+    },
+    "setFields": {"ssid": "ssid", "password": "password", "hidden": "hidden"}
+  }
+}

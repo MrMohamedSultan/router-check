@@ -1,0 +1,43 @@
+{
+  "id": "zte_generic",
+  "brand": "ZTE",
+  "label": "ZTE router / ONT",
+  "detect": ["zte", "getpage.gch", "zxic", "f660"],
+  "loginPaths": ["/", "/login.gch"],
+  "login": {
+    "submitPath": "/login.gch",
+    "userField": "Frm_Username",
+    "passField": "Frm_Password",
+    "passEncoding": "sha256",
+    "tokenField": "Frm_Logintoken",
+    "tokenPattern": "Frm_Logintoken\"\\s+value=\"([^\"]+)\"",
+    "extraFields": {"Frm_LoginType": "1"},
+    "successMarkers": ["mainframe", "index.gch", "logout"],
+    "failureMarkers": ["Frm_LoginErr", "loginerr"]
+  },
+  "devices": {
+    "path": "/getpage.gch?pid=1002&nextpage=net_clients_t.gch",
+    "parser": "htmlTable",
+    "tableIndex": 0,
+    "columns": {"name": 0, "ip": 1, "mac": 2}
+  },
+  "block": {
+    "mode": "macFilter",
+    "pagePath": "/getpage.gch?pid=1002&nextpage=net_macfilter_t.gch",
+    "submitPath": "/getpage.gch?pid=1002&nextpage=net_macfilter_t.gch",
+    "listPattern": "([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}",
+    "listField": "MacList",
+    "fields": {"IF_ACTION": "Apply", "MacList": "{{macList}}"}
+  },
+  "wifi": {
+    "getPath": "/getpage.gch?pid=1002&nextpage=wlan_basic_t.gch",
+    "setPath": "/getpage.gch?pid=1002&nextpage=wlan_basic_t.gch",
+    "getPatterns": {
+      "ssid": "name=\"ESSID\"[^>]*value=\"([^\"]*)\"",
+      "password": "name=\"WPAPSK\"[^>]*value=\"([^\"]*)\"",
+      "hidden": "name=\"HideSSID\"[^>]*value=\"([^\"]*)\""
+    },
+    "setFields": {"ssid": "ESSID", "password": "WPAPSK", "hidden": "HideSSID"},
+    "extraFields": {"IF_ACTION": "Apply"}
+  }
+}

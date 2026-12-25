@@ -1,0 +1,39 @@
+{
+  "id": "tenda_generic",
+  "brand": "Tenda",
+  "label": "Tenda router (AC / F / W series)",
+  "detect": ["tenda", "goform"],
+  "loginPaths": ["/", "/login.html"],
+  "login": {
+    "submitPath": "/goform/login",
+    "userField": "username",
+    "passField": "password",
+    "passEncoding": "plain",
+    "successMarkers": ["index", "main", "goform"],
+    "failureMarkers": ["login", "error"]
+  },
+  "devices": {
+    "path": "/goform/getDeviceList",
+    "parser": "json",
+    "jsonListKey": "data",
+    "jsonFields": {"name": "name", "ip": "ip", "mac": "mac"}
+  },
+  "block": {
+    "mode": "macFilter",
+    "pagePath": "/goform/getBlackList",
+    "submitPath": "/goform/setBlackList",
+    "listPattern": "([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}",
+    "listField": "macList",
+    "fields": {"macList": "{{macList}}"}
+  },
+  "wifi": {
+    "getPath": "/goform/getWifiInfo",
+    "setPath": "/goform/setWifiInfo",
+    "getPatterns": {
+      "ssid": "\"ssid\"\\s*:\\s*\"([^\"]*)\"",
+      "password": "\"password\"\\s*:\\s*\"([^\"]*)\"",
+      "hidden": "\"hide\"\\s*:\\s*\"?(\\d)"
+    },
+    "setFields": {"ssid": "ssid", "password": "password", "hidden": "hide"}
+  }
+}

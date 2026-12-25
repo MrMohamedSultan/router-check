@@ -1,0 +1,42 @@
+{
+  "id": "tplink_classic",
+  "brand": "TP-Link",
+  "label": "TP-Link classic web UI (TL-WR / Archer)",
+  "detect": ["tp-link", "tplink", "tl-wr", "archer", "userRpm"],
+  "loginPaths": ["/userRpm/LoginRpm.htm", "/"],
+  "login": {
+    "method": "basic",
+    "submitPath": "/userRpm/LoginRpm.htm?Save=Save",
+    "userField": "UserName",
+    "passField": "Password",
+    "passEncoding": "plain",
+    "successMarkers": ["userRpm", "statusRpm", "menuRpm"],
+    "failureMarkers": ["loginRpm", "401"]
+  },
+  "devices": {
+    "path": "/userRpm/AssignedIpAddrListRpm.htm",
+    "parser": "jsArray",
+    "jsArrayVar": "DHCPDynList",
+    "jsRecordSize": 4,
+    "jsFieldOrder": ["name", "mac", "ip", "type"]
+  },
+  "block": {
+    "mode": "macFilter",
+    "pagePath": "/userRpm/AccessCtrlHostsListRpm.htm",
+    "submitPath": "/userRpm/AccessCtrlHostsListRpm.htm?Add=Add&Page=1",
+    "listPattern": "([0-9A-Fa-f]{2}-){5}[0-9A-Fa-f]{2}",
+    "listField": "HostList",
+    "listSeparator": " ",
+    "fields": {"HostList": "{{macList}}", "Enable": "1"}
+  },
+  "wifi": {
+    "getPath": "/userRpm/WlanNetworkRpm.htm",
+    "setPath": "/userRpm/WlanNetworkRpm.htm?Save=Save",
+    "getPatterns": {
+      "ssid": "var\\s+ssid\\s*=\\s*\"([^\"]*)\"",
+      "password": "var\\s+wpapsk\\s*=\\s*\"([^\"]*)\"",
+      "hidden": "var\\s+hideSsid\\s*=\\s*(\\d)"
+    },
+    "setFields": {"ssid": "ssid", "password": "wpapsk", "hidden": "hideSsid"}
+  }
+}

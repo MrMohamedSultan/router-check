@@ -1,0 +1,40 @@
+{
+  "id": "dlink_generic",
+  "brand": "D-Link",
+  "label": "D-Link router (DIR series)",
+  "detect": ["d-link", "dlink", "dir-"],
+  "loginPaths": ["/", "/login.html"],
+  "login": {
+    "submitPath": "/login.cgi",
+    "userField": "username",
+    "passField": "password",
+    "passEncoding": "base64",
+    "extraFields": {"login": "Login"},
+    "successMarkers": ["index", "home", "main"],
+    "failureMarkers": ["login", "invalid"]
+  },
+  "devices": {
+    "path": "/clients.cgi",
+    "parser": "htmlTable",
+    "tableIndex": 0,
+    "columns": {"name": 0, "ip": 1, "mac": 2}
+  },
+  "block": {
+    "mode": "macFilter",
+    "pagePath": "/macfilter.cgi",
+    "submitPath": "/macfilter.cgi",
+    "listPattern": "([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}",
+    "listField": "mac_list",
+    "fields": {"mac_list": "{{macList}}", "action": "Apply"}
+  },
+  "wifi": {
+    "getPath": "/wireless.cgi",
+    "setPath": "/wireless.cgi",
+    "getPatterns": {
+      "ssid": "name=\"ssid\"[^>]*value=\"([^\"]*)\"",
+      "password": "name=\"wpapsk\"[^>]*value=\"([^\"]*)\"",
+      "hidden": "name=\"hide\"[^>]*value=\"([^\"]*)\""
+    },
+    "setFields": {"ssid": "ssid", "password": "wpapsk", "hidden": "hide"}
+  }
+}

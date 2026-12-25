@@ -1,0 +1,40 @@
+{
+  "id": "asus_asuswrt",
+  "brand": "Asus",
+  "label": "Asus router (AsusWRT)",
+  "detect": ["asus", "asuswrt", "rt-ac", "rt-ax"],
+  "loginPaths": ["/", "/login.cgi"],
+  "login": {
+    "submitPath": "/login.cgi",
+    "userField": "login_authorization",
+    "passField": "login_authorization_extra",
+    "passEncoding": "base64",
+    "extraFields": {"login_authorization": "{{auth}}"},
+    "successMarkers": ["index.asp", "Main_Login.asp", "menu"],
+    "failureMarkers": ["Login.asp", "error"]
+  },
+  "devices": {
+    "path": "/appGet.cgi?hook=get_clientlist()",
+    "parser": "json",
+    "jsonListKey": "get_clientlist",
+    "jsonFields": {"name": "name", "ip": "ip", "mac": "mac"}
+  },
+  "block": {
+    "mode": "macFilter",
+    "pagePath": "/appGet.cgi?hook=get_maclist()",
+    "submitPath": "/applyapp.cgi",
+    "listPattern": "([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}",
+    "listField": "MULTIFILTER_MAC",
+    "fields": {"MULTIFILTER_MAC": "{{macList}}", "MULTIFILTER_ENABLE": "1"}
+  },
+  "wifi": {
+    "getPath": "/appGet.cgi?hook=get_wl_status()",
+    "setPath": "/applyapp.cgi",
+    "getPatterns": {
+      "ssid": "\"ssid\"\\s*:\\s*\"([^\"]*)\"",
+      "password": "\"wpa_psk\"\\s*:\\s*\"([^\"]*)\"",
+      "hidden": "\"closed\"\\s*:\\s*\"?(\\d)"
+    },
+    "setFields": {"ssid": "wl_ssid", "password": "wl_wpa_psk", "hidden": "wl_closed"}
+  }
+}

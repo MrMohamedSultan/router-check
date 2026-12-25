@@ -1,0 +1,40 @@
+{
+  "id": "mercusys_generic",
+  "brand": "Mercusys",
+  "label": "Mercusys router (MW / MR series)",
+  "detect": ["mercusys", "mw3", "mw30"],
+  "loginPaths": ["/", "/login.html"],
+  "login": {
+    "submitPath": "/cgi-bin/luci/;stok=/login?form=login",
+    "method": "json",
+    "userField": "username",
+    "passField": "password",
+    "passEncoding": "plain",
+    "successMarkers": ["stok", "success"],
+    "failureMarkers": ["error", "invalid"]
+  },
+  "devices": {
+    "path": "/cgi-bin/luci/;stok=/admin/device_list",
+    "parser": "json",
+    "jsonListKey": "data",
+    "jsonFields": {"name": "name", "ip": "ip", "mac": "mac"}
+  },
+  "block": {
+    "mode": "macFilter",
+    "pagePath": "/cgi-bin/luci/;stok=/admin/blacklist",
+    "submitPath": "/cgi-bin/luci/;stok=/admin/blacklist?form=set",
+    "listPattern": "([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}",
+    "listField": "mac_list",
+    "fields": {"mac_list": "{{macList}}"}
+  },
+  "wifi": {
+    "getPath": "/cgi-bin/luci/;stok=/admin/wireless",
+    "setPath": "/cgi-bin/luci/;stok=/admin/wireless?form=set",
+    "getPatterns": {
+      "ssid": "\"ssid\"\\s*:\\s*\"([^\"]*)\"",
+      "password": "\"key\"\\s*:\\s*\"([^\"]*)\"",
+      "hidden": "\"hidden\"\\s*:\\s*\"?(\\d)"
+    },
+    "setFields": {"ssid": "ssid", "password": "key", "hidden": "hidden"}
+  }
+}

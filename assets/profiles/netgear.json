@@ -1,0 +1,39 @@
+{
+  "id": "netgear_generic",
+  "brand": "Netgear",
+  "label": "Netgear router (R / RAX series)",
+  "detect": ["netgear", "nighthawk", "r7000", "rax"],
+  "loginPaths": ["/", "/start.htm"],
+  "login": {
+    "submitPath": "/login.cgi",
+    "userField": "login",
+    "passField": "password",
+    "passEncoding": "base64",
+    "successMarkers": ["index.htm", "start.htm", "menu"],
+    "failureMarkers": ["login", "invalid"]
+  },
+  "devices": {
+    "path": "/DEV_device.htm",
+    "parser": "htmlTable",
+    "tableIndex": 0,
+    "columns": {"name": 0, "ip": 1, "mac": 2}
+  },
+  "block": {
+    "mode": "macFilter",
+    "pagePath": "/block.cgi",
+    "submitPath": "/block.cgi",
+    "listPattern": "([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}",
+    "listField": "mac_list",
+    "fields": {"mac_list": "{{macList}}", "action": "Apply"}
+  },
+  "wifi": {
+    "getPath": "/WLG_wireless_primary.htm",
+    "setPath": "/WLG_wireless_primary.htm",
+    "getPatterns": {
+      "ssid": "name=\"ssid\"[^>]*value=\"([^\"]*)\"",
+      "password": "name=\"passphrase\"[^>]*value=\"([^\"]*)\"",
+      "hidden": "name=\"hide\"[^>]*value=\"([^\"]*)\""
+    },
+    "setFields": {"ssid": "ssid", "password": "passphrase", "hidden": "hide"}
+  }
+}
